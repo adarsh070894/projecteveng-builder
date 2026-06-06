@@ -1,0 +1,16 @@
+router eigrp {{ eigrp.as_number }}
+{% if eigrp.router_id %}
+ eigrp router-id {{ eigrp.router_id }}
+{% endif %}
+{% for net in eigrp.networks %}
+ network {{ net.network_address }} {{ net | wildcard }}
+{% endfor %}
+{% for iface in eigrp.passive_interfaces %}
+ passive-interface {{ iface }}
+{% endfor %}
+{% for redist in eigrp.redistributions %}
+ redistribute {{ redist.from_protocol.value }}{% if redist.metric %} metric {{ redist.metric }}{% endif %}{% if redist.route_map %} route-map {{ redist.route_map }}{% endif %}
+
+{% endfor %}
+ no auto-summary
+!

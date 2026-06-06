@@ -1,0 +1,51 @@
+!
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname {{ hostname }}
+!
+no ip domain-lookup
+ip cef
+!
+{% if loopback %}
+interface Loopback0
+ ip address {{ loopback.ip }} 255.255.255.255
+ no shutdown
+!
+{% endif %}
+{% for iface in interfaces %}
+interface {{ iface.name }}
+{% if iface.description %}
+ description {{ iface.description }}
+{% endif %}
+{% if iface.ip_address %}
+ ip address {{ iface.ip_address.ip }} {{ iface.ip_address.network.netmask }}
+{% endif %}
+{% if iface.bandwidth %}
+ bandwidth {{ iface.bandwidth }}
+{% endif %}
+{% if iface.ospf_cost %}
+ ip ospf cost {{ iface.ospf_cost }}
+{% endif %}
+{% if iface.enabled %}
+ no shutdown
+{% else %}
+ shutdown
+{% endif %}
+!
+{% endfor %}
+{% if ospf %}
+{% include 'cisco_ios/ospf.j2' %}
+{% endif %}
+{% if eigrp %}
+{% include 'cisco_ios/eigrp.j2' %}
+{% endif %}
+{% if bgp %}
+{% include 'cisco_ios/bgp.j2' %}
+{% endif %}
+{% if static %}
+{% include 'cisco_ios/static.j2' %}
+{% endif %}
+!
+end

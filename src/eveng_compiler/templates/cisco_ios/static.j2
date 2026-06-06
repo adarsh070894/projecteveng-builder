@@ -1,0 +1,5 @@
+{% for route in static.routes %}
+ip route {{ route.destination.network_address }} {{ route.destination.netmask }}{% if route.next_hop %} {{ route.next_hop }}{% elif route.interface %} {{ route.interface }}{% endif %}{% if route.administrative_distance != 1 %} {{ route.administrative_distance }}{% endif %}{% if route.tag %} tag {{ route.tag }}{% endif %}
+
+{% endfor %}
+!

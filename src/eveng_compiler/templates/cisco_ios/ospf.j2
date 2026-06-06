@@ -1,0 +1,30 @@
+router ospf {{ ospf.process_id }}
+{% if ospf.router_id %}
+ router-id {{ ospf.router_id }}
+{% endif %}
+{% if ospf.auto_cost_reference_bandwidth %}
+ auto-cost reference-bandwidth {{ ospf.auto_cost_reference_bandwidth }}
+{% endif %}
+{% for area in ospf.areas %}
+{% for net in area.networks %}
+ network {{ net.network_address }} {{ net | wildcard }} area {{ area.area_id }}
+{% endfor %}
+{% if area.area_type == 'stub' %}
+ area {{ area.area_id }} stub
+{% elif area.area_type == 'nssa' %}
+ area {{ area.area_id }} nssa
+{% elif area.area_type == 'totally-stubby' %}
+ area {{ area.area_id }} stub no-summary
+{% endif %}
+{% endfor %}
+{% for iface in ospf.passive_interfaces %}
+ passive-interface {{ iface }}
+{% endfor %}
+{% for redist in ospf.redistributions %}
+ redistribute {{ redist.from_protocol.value }}{% if redist.subnets %} subnets{% endif %}{% if redist.metric_type %} metric-type {{ redist.metric_type }}{% endif %}{% if redist.route_map %} route-map {{ redist.route_map }}{% endif %}
+
+{% endfor %}
+{% if ospf.default_information_originate %}
+ default-information originate
+{% endif %}
+!

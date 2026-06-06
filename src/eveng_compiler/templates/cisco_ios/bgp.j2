@@ -1,0 +1,30 @@
+router bgp {{ bgp.local_as }}
+{% if bgp.router_id %}
+ bgp router-id {{ bgp.router_id }}
+{% endif %}
+ bgp log-neighbor-changes
+{% for net in bgp.networks %}
+ network {{ net.network_address }} mask {{ net.netmask }}
+{% endfor %}
+{% for neighbor in bgp.neighbors %}
+ neighbor {{ neighbor.address }} remote-as {{ neighbor.remote_as }}
+{% if neighbor.update_source %}
+ neighbor {{ neighbor.address }} update-source {{ neighbor.update_source }}
+{% endif %}
+{% if neighbor.next_hop_self %}
+ neighbor {{ neighbor.address }} next-hop-self
+{% endif %}
+{% if neighbor.description %}
+ neighbor {{ neighbor.address }} description {{ neighbor.description }}
+{% endif %}
+{% if neighbor.ebgp_multihop %}
+ neighbor {{ neighbor.address }} ebgp-multihop {{ neighbor.ebgp_multihop }}
+{% endif %}
+{% if neighbor.route_reflector_client %}
+ neighbor {{ neighbor.address }} route-reflector-client
+{% endif %}
+{% endfor %}
+{% for redist in bgp.redistributions %}
+ redistribute {{ redist.from_protocol.value }}
+{% endfor %}
+!
